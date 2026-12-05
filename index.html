@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>New Year Giveaway · Agenty 3D</title>
+<meta name="description" content="Press the button to discover which 3D-printable model you have won as a gift.">
+<meta name="theme-color" content="#0c2823">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='38' r='20' fill='%23b5243f'/%3E%3Crect x='26' y='10' width='12' height='9' rx='2' fill='%23e9c46a'/%3E%3Ccircle cx='25' cy='31' r='6' fill='%23fff' opacity='.35'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+
+<style>
+:root{
+  --night:#071a1f;
+  --pine:#0c2823;
+  --pine-2:#143d35;
+  --cran:#b5243f;
+  --cran-2:#8e1a30;
+  --gold:#e9c46a;
+  --gold-soft:#f3dc9b;
+  --snow:#f7f3e8;
+  --frost:#a8cfe0;
+  --ink:#10312b;
+  --serif:Georgia,'Times New Roman',serif;
+  --sans:'Segoe UI',system-ui,sans-serif;
+  --b:clamp(84px,21vw,120px);          /* ornament diameter */
+  --w:calc(var(--b) + 26px);           /* reel step */
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--sans);color:var(--snow);line-height:1.55;min-height:100vh;
+  background:
+    radial-gradient(70% 40% at 50% 0%,rgba(233,196,106,.16),transparent 70%),
+    linear-gradient(180deg,var(--night) 0%,var(--pine) 55%,#0a211d 100%);
+  background-attachment:fixed;
+  padding-bottom:env(safe-area-inset-bottom);
+  overflow-x:hidden;
+}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#snow,#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#snow{z-index:0}
+#confetti{z-index:60}
+.wrap{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:0 18px}
+
+/* ───────── top bar ───────── */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 0 6px}
+.brand{font-family:var(--serif);font-weight:800;font-size:1.15rem;text-decoration:none;letter-spacing:.01em}
+.brand b{color:var(--gold);font-weight:800}
+.count{font-size:.86rem;color:var(--frost);text-align:right}
+
+/* ───────── stage ───────── */
+.stage{text-align:center;padding:26px 0 20px}
+h1{
+  font-family:var(--serif);font-weight:800;line-height:1.12;
+  font-size:clamp(2.05rem,7.2vw,3.7rem);letter-spacing:.005em;
+  text-wrap:balance;
+}
+.lead{max-width:34ch;margin:12px auto 0;color:#cfe0dc;font-size:clamp(.98rem,2.6vw,1.12rem)}
+
+.reelwrap{position:relative;margin:34px -18px 0}
+@media(min-width:1116px){.reelwrap{margin-left:0;margin-right:0}}
+.cable{position:absolute;left:0;top:0;width:100%;height:30px;z-index:3;pointer-events:none;overflow:visible}
+.cable .wire{stroke:rgba(255,255,255,.28);stroke-width:1.6}
+.cable .lt{animation:twinkle 3.2s ease-in-out infinite}
+.cable .lt:nth-child(4n+2){animation-delay:.8s}
+.cable .lt:nth-child(4n+3){animation-delay:1.6s}
+.cable .lt:nth-child(4n){animation-delay:2.4s}
+@keyframes twinkle{0%,100%{opacity:1}50%{opacity:.45}}
+
+.star{position:absolute;left:50%;top:-18px;width:34px;height:34px;margin-left:-17px;z-index:4;filter:drop-shadow(0 0 10px rgba(233,196,106,.9));pointer-events:none}
+.spot{position:absolute;left:50%;top:0;bottom:0;width:calc(var(--w) * 1.6);transform:translateX(-50%);z-index:0;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(233,196,106,.22),transparent)}
+.viewport{
+  position:relative;z-index:2;overflow:hidden;height:calc(var(--b) + 92px);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);
+          mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);
+}
+.reel{display:flex;padding-top:10px;will-change:transform;transform:translate3d(0,0,0)}
+.bx{flex:0 0 var(--w);display:flex;justify-content:center}
+.sw{display:flex;flex-direction:column;align-items:center;transform-origin:50% 0;animation:sway 4.6s ease-in-out infinite alternate;animation-delay:var(--d,0s)}
+@keyframes sway{from{transform:rotate(-2.6deg)}to{transform:rotate(2.6deg)}}
+.reel.run .sw{animation:none}
+.str{width:1.5px;height:24px;background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,.18))}
+.cap{width:24px;height:15px;border-radius:5px 5px 3px 3px;background:linear-gradient(90deg,#b98d2f,#f3dc9b 45%,#b98d2f);position:relative}
+.cap::before{content:"";position:absolute;left:50%;top:-5px;width:10px;height:7px;margin-left:-5px;border:2px solid #d8b24f;border-bottom:0;border-radius:6px 6px 0 0}
+.ball{
+  position:relative;width:var(--b);height:var(--b);border-radius:50%;overflow:hidden;margin-top:-2px;
+  background:
+    radial-gradient(circle at 50% 50%,transparent 58%,rgba(255,255,255,.07) 59%),
+    linear-gradient(145deg,var(--tint,var(--cran)),#0c2823);
+  box-shadow:0 12px 24px rgba(0,0,0,.4);
+  transition:transform .5s cubic-bezier(.2,1.4,.4,1),box-shadow .5s;
+}
+.ball img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ball .flake{position:absolute;inset:0;display:grid;place-items:center;font-size:calc(var(--b) * .42);color:rgba(255,255,255,.75)}
+.ball::after{
+  content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  box-shadow:inset 0 0 0 5px var(--tint,var(--cran)),inset 0 -20px 30px rgba(0,0,0,.38);
+  background:radial-gradient(circle at 30% 22%,rgba(255,255,255,.6),rgba(255,255,255,0) 36%);
+}
+.reel.done .bx:not(.win){opacity:.4;transition:opacity .6s}
+.bx.win .ball{transform:scale(1.14);box-shadow:0 0 0 4px var(--gold),0 0 34px 6px rgba(233,196,106,.7),0 14px 28px rgba(0,0,0,.5)}
+
+.spin{
+  position:relative;z-index:5;display:inline-flex;align-items:center;gap:10px;margin-top:14px;
+  font-family:var(--serif);font-weight:800;font-size:1.4rem;letter-spacing:.02em;color:var(--snow);
+  padding:14px 38px 14px 30px;border:0;border-radius:999px;cursor:pointer;
+  background:linear-gradient(180deg,#cf3552,var(--cran-2));
+  box-shadow:0 0 0 2px var(--gold),0 0 0 6px rgba(233,196,106,.22),0 12px 26px rgba(0,0,0,.45);
+  transition:transform .15s,box-shadow .2s,filter .2s;
+}
+.spin svg{width:24px;height:24px}
+.spin:hover{filter:brightness(1.08)}
+.spin:active{transform:translateY(2px) scale(.98)}
+.spin[disabled]{filter:grayscale(.6) brightness(.8);cursor:default}
+.hint{margin-top:16px;font-size:.9rem;color:var(--frost);min-height:1.4em}
+
+/* ───────── gift tags ───────── */
+.news{padding:44px 0 30px}
+h2{font-family:var(--serif);font-weight:800;font-size:clamp(1.5rem,4.6vw,2.1rem);margin-bottom:6px}
+.sub{color:#bcd1cc;font-size:.95rem;margin-bottom:26px;max-width:46ch}
+.tags{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:30px 18px}
+.tag{
+  --r:0deg;position:relative;display:flex;flex-direction:column;text-decoration:none;color:var(--ink);
+  background:var(--snow);padding:30px 10px 14px;transform:rotate(var(--r));transform-origin:50% 0;
+  clip-path:polygon(16% 0,84% 0,100% 9%,100% 100%,0 100%,0 9%);
+  transition:transform .35s cubic-bezier(.2,1.3,.4,1);
+}
+.tag:nth-child(odd){--r:-1.4deg}
+.tag:nth-child(even){--r:1.2deg}
+.tag:hover,.tag:focus-visible{transform:rotate(0deg) translateY(-4px)}
+.tag::before{content:"";position:absolute;left:50%;top:9px;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;
+  background:var(--night);box-shadow:inset 0 0 0 2px #cdbf9c}
+.tag .im{position:relative;aspect-ratio:1;border-radius:6px;overflow:hidden;background:linear-gradient(145deg,var(--pine-2),var(--night))}
+.tag .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tag .im .flake{position:absolute;inset:0;display:grid;place-items:center;font-size:2.4rem;color:rgba(255,255,255,.6)}
+.tag .t{margin-top:10px;font-family:var(--serif);font-weight:600;font-size:.86rem;line-height:1.35;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tag .nw{position:absolute;right:-1px;top:30px;background:var(--cran);color:#fff;font-size:.72rem;font-weight:600;padding:3px 10px 3px 12px;
+  border-radius:12px 0 0 12px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.more{margin-top:30px;display:flex;justify-content:center}
+.ghost{font:inherit;font-weight:500;color:var(--snow);background:transparent;border:1.5px solid rgba(255,255,255,.35);
+  border-radius:999px;padding:11px 24px;cursor:pointer;transition:background .2s,border-color .2s}
+.ghost:hover{background:rgba(255,255,255,.08);border-color:var(--gold)}
+#allTags{margin-top:30px}
+
+/* ───────── footer ───────── */
+footer{position:relative;z-index:1;margin-top:30px;text-align:center;padding:0 18px calc(34px + env(safe-area-inset-bottom))}
+.trees{display:block;width:100%;max-width:900px;margin:0 auto -1px;height:auto}
+.foot{background:#08201c;margin:0 -18px;padding:26px 18px 6px}
+.foot p{font-family:var(--serif);font-weight:800;font-size:1.25rem}
+.links{margin-top:12px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;font-size:.92rem}
+.links a{color:var(--gold-soft)}
+
+/* ───────── result sheet ───────── */
+.sheet{position:fixed;inset:0;z-index:50;display:grid;align-items:end;justify-items:center;background:rgba(3,12,14,.66);
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:fade .25s both}
+.sheet[hidden]{display:none}
+@keyframes fade{from{opacity:0}}
+.card{
+  width:min(100%,460px);background:var(--snow);color:var(--ink);padding:16px 16px calc(18px + env(safe-area-inset-bottom));
+  border-radius:22px 22px 0 0;animation:rise .45s cubic-bezier(.2,1.2,.4,1) both;max-height:92vh;overflow:auto;
+}
+@keyframes rise{from{transform:translateY(40px);opacity:0}}
+@media(min-width:620px){.sheet{align-items:center}.card{border-radius:22px;padding-bottom:18px}}
+.card .pic{position:relative;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:linear-gradient(145deg,var(--pine-2),var(--night))}
+.card .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.card .pic .flake{position:absolute;inset:0;display:grid;place-items:center;font-size:4rem;color:rgba(255,255,255,.6)}
+.card h3{font-family:var(--serif);font-weight:800;font-size:1.25rem;line-height:1.3;margin:14px 2px 4px}
+.card .kicker{font-size:.9rem;color:#4b655f;margin:0 2px}
+.go{display:flex;align-items:center;justify-content:center;margin-top:14px;padding:14px;border-radius:14px;text-decoration:none;
+  background:linear-gradient(180deg,#cf3552,var(--cran-2));color:#fff;font-weight:600;font-size:1.05rem}
+.row2{display:flex;gap:10px;margin-top:10px}
+.row2 button{flex:1;font:inherit;font-weight:500;color:var(--ink);background:#e6e0cf;border:0;border-radius:12px;padding:12px;cursor:pointer}
+.bar{position:relative;height:5px;border-radius:3px;background:#d9d2bd;margin-top:14px;overflow:hidden}
+.bar i{position:absolute;inset:0;background:var(--cran);transform-origin:0 50%;animation:drain var(--secs,6s) linear forwards}
+@keyframes drain{to{transform:scaleX(0)}}
+.card .cd{margin:8px 2px 0;font-size:.88rem;color:#4b655f;min-height:1.3em}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+}
+</style>
+</head>
+
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="https://payhip.com/u1789331237461545433587" rel="noopener">Agenty <b>3D</b></a>
+    <p class="count" id="countdown"></p>
+  </header>
+
+  <main>
+    <section class="stage" aria-labelledby="h1">
+      <h1 id="h1">New Year Giveaway</h1>
+      <p class="lead">Press the button to find out which 3D model you have won as a gift.</p>
+
+      <div class="reelwrap" id="reelwrap">
+        <svg class="cable" id="cable" aria-hidden="true"></svg>
+        <svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path fill="#f3dc9b" stroke="#e9c46a" stroke-width="1" stroke-linejoin="round" d="M12 1.8l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 16.6 6.1 20l1.3-6.6L2.5 8.7l6.6-.8z"/></svg>
+        <div class="spot" aria-hidden="true"></div>
+        <div class="viewport" id="viewport"><div class="reel" id="reel"></div></div>
+      </div>
+
+      <button class="spin" id="spin" type="button" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 3.6l3 2.4 3-2.4M9 20.4l3-2.4 3 2.4"/></svg>
+        <span>printing</span>
+      </button>
+      <p class="hint" id="hint">Loading models…</p>
+    </section>
+
+    <section class="news" aria-labelledby="h2">
+      <h2 id="h2">New Models</h2>
+      <p class="sub">The latest files added to the store. Each card takes you directly to Payhip.</p>
+      <div class="tags" id="newTags"></div>
+      <div class="more"><button class="ghost" id="moreBtn" type="button" hidden></button></div>
+      <div class="tags" id="allTags" hidden></div>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <svg class="trees" viewBox="0 0 900 90" aria-hidden="true" preserveAspectRatio="xMidYMax meet">
+    <g fill="#0b2b25">
+      <path d="M40 90l30-62 30 62z"/><path d="M130 90l22-44 22 44z"/><path d="M250 90l36-78 36 78z"/><path d="M370 90l24-48 24 48z"/>
+      <path d="M470 90l40-84 40 84z"/><path d="M600 90l26-52 26 52z"/><path d="M700 90l34-70 34 70z"/><path d="M810 90l24-48 24 48z"/>
+    </g>
+    <g fill="#f7f3e8" opacity=".9">
+      <path d="M70 28l-9 18h18z"/><path d="M286 12l-11 22h22z"/><path d="M510 6l-12 24h24z"/><path d="M734 20l-10 20h20z"/>
+    </g>
+  </svg>
+  <div class="foot">
+    <p>Happy New Year!</p>
+    <div class="links">
+      <a href="https://payhip.com/u1789331237461545433587" rel="noopener">Visit the full Payhip store</a>
+      <a href="https://thangs.com/designer/Agenty_007" rel="noopener">Agenty_007 on Thangs</a>
+    </div>
+  </div>
+</footer>
+
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="rTitle" hidden>
+  <div class="card">
+    <div class="pic" id="rPic"></div>
+    <h3 id="rTitle"></h3>
+    <p class="kicker">You won this model!</p>
+    <a class="go" id="rGo" target="_self" rel="noopener">View on Payhip</a>
+    <div class="bar" id="rBar" hidden><i></i></div>
+    <p class="cd" id="rCd"></p>
+    <div class="row2">
+      <button type="button" id="rAgain">Try Again</button>
+      <button type="button" id="rCancel">Cancel</button>
+    </div>
+  </div>
+</div>
+<div class="sr" id="live" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ───────────────────────── data ───────────────────────── */
+const STORE_URL  = "https://payhip.com/u1789331237461545433587";
+const REDIRECT_S = 6;          // seconds before the automatic jump to Payhip
+const SPIN_MS    = 6200;
+const NEW_DAYS   = 21;         // "New" badge window
+const REDUCED    = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// shown only if products.json cannot be loaded (e.g. the page is opened as a plain file)
+const FALLBACK = [
+  { title: "3D Printed Wobbly Gengar - Halloween Fidget Toy (No AMS)", url: "https://payhip.com/b/jCUf5", image: "", addedAt: "2026-10-04" },
+  { title: "3D Printed Pumpkin Personalities 2.0 - Mini Halloween Set", url: "https://payhip.com/b/BtAZk", image: "", addedAt: "2026-10-03" }
+];
+
+const $ = (id) => document.getElementById(id);
+const TINTS = ["#b5243f", "#e9c46a", "#7fb4cc", "#d8dde0", "#2f8f6b"];
+let products = [];
+let lastWinner = null;
+let spinning = false;
+let redirectTimer = null;
+
+const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const rnd = (n) => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
+const isHttp = (u) => { try { return /^https?:$/.test(new URL(u).protocol); } catch { return false; } };
+
+// product photos: absolute http(s) URLs (from Payhip) or paths inside this site
+const resolveImg = (u) => { try { const x = new URL(String(u || ""), location.href); return u && /^https?:$/.test(x.protocol) ? x.href : ""; } catch { return ""; } };
+
+function clean(list) {
+  return (Array.isArray(list) ? list : [])
+    .filter((p) => p && p.title && isHttp(p.url) && /(^|\.)payhip\.com$/i.test(new URL(p.url).hostname))
+    .map((p, i) => ({
+      title: String(p.title).replace(/\s+/g, " ").trim(),
+      url: p.url,
+      image: resolveImg(p.image),
+      addedAt: p.addedAt || "",
+      order: i
+    }));
+}
+
+async function loadProducts() {
+  try {
+    const r = await fetch("products.json?v=" + Math.floor(Date.now() / 600000), { cache: "no-store" });
+    if (!r.ok) throw new Error(r.status);
+    const d = await r.json();
+    const list = clean(Array.isArray(d) ? d : d.products);
+    if (list.length) return list;
+  } catch { /* fall through to the built-in list */ }
+  return clean(FALLBACK);
+}
+
+/* ───────────────────────── small pieces ───────────────────────── */
+function newYearLine() {
+  const now = new Date(), y = now.getFullYear();
+  if (now.getMonth() === 0 && now.getDate() <= 14) return `Happy New Year ${y}!`;
+  const days = Math.max(1, Math.ceil((new Date(y + 1, 0, 1) - now) / 864e5));
+  return `${days} days until New Year`;
+}
+
+// the photo sits above the snowflake – if it loads, it hides it
+const flakeUnder = (parent, p, cls) => { const f = mk("span", cls, "❄"); parent.appendChild(f); if (p.image) { const img = new Image(); img.alt = ""; img.decoding = "async"; img.referrerPolicy = "no-referrer"; img.onload = () => { parent.appendChild(img); }; img.src = p.image; } };
+
+/* ───────────────────────── snow ───────────────────────── */
+function startSnow() {
+  if (REDUCED) return;
+  const c = $("snow"), ctx = c.getContext("2d");
+  let w = 0, h = 0, flakes = [];
+  const fit = () => {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    w = innerWidth; h = innerHeight;
+    c.width = w * dpr; c.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.min(110, Math.round(w / 11));
+    flakes = Array.from({ length: n }, () => ({ x: Math.random() * w, y: Math.random() * h, r: .8 + Math.random() * 2.2, v: .25 + Math.random() * .9, s: Math.random() * 6.28 }));
+  };
+  fit(); addEventListener("resize", fit);
+  let t = 0;
+  (function tick() {
+    t += .01; ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "rgba(255,255,255,.8)";
+    for (const f of flakes) {
+      f.y += f.v; f.x += Math.sin(t + f.s) * .35;
+      if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
+      ctx.globalAlpha = .35 + f.r / 4;
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill();
+    }
+    requestAnimationFrame(tick);
+  })();
+}
+
+/* ───────────────────────── garland wire ───────────────────────── */
+function drawCable() {
+  const svg = $("cable"), w = $("reelwrap").clientWidth, cols = ["#b5243f", "#e9c46a", "#7fb4cc", "#f7f3e8"];
+  svg.setAttribute("viewBox", `0 0 ${w} 30`);
+  let s = `<line class="wire" x1="0" y1="10" x2="${w}" y2="10"/>`;
+  for (let x = 18, i = 0; x < w; x += 34, i++) {
+    const col = cols[i % 4];
+    s += `<g class="lt"><circle cx="${x}" cy="10" r="9" fill="${col}" opacity=".16"/><circle cx="${x}" cy="10" r="3.6" fill="${col}"/></g>`;
+  }
+  svg.innerHTML = s;
+}
+
+/* ───────────────────────── reel ───────────────────────── */
+function bauble(p, i) {
+  const bx = mk("div", "bx"), sw = mk("div", "sw");
+  sw.style.setProperty("--d", (-(i % 9) * .55).toFixed(2) + "s");
+  const ball = mk("div", "ball");
+  ball.style.setProperty("--tint", TINTS[i % TINTS.length]);
+  flakeUnder(ball, p, "flake");
+  sw.append(mk("i", "str"), mk("i", "cap"), ball);
+  bx.appendChild(sw);
+  return bx;
+}
+
+function buildReel(winner) {
+  const N = 64, WIN = 54, reel = $("reel");
+  const seq = [];
+  for (let i = 0; i < N; i++) {
+    let p;
+    do { p = products[rnd(products.length)]; } while (products.length > 1 && seq[i - 1] === p);
+    seq.push(p);
+  }
+  seq[0] = lastWinner || seq[0];
+  seq[WIN] = winner;
+  if (seq[WIN - 1] === winner && products.length > 1) seq[WIN - 1] = products.find((p) => p !== winner);
+  reel.replaceChildren(...seq.map(bauble));
+  reel.classList.remove("done", "run");
+  return WIN;
+}
+
+const itemW = () => $("reel").firstElementChild ? $("reel").firstElementChild.getBoundingClientRect().width : 140;
+const centerX = () => $("viewport").clientWidth / 2;
+
+function placeIdle() {
+  // initial screen: ornaments are already hanging in the center
+  const winner = products[rnd(products.length)];
+  const WIN = buildReel(winner);
+  const reel = $("reel"), W = itemW();
+  reel.style.transition = "none";
+  reel.style.transform = `translate3d(${centerX() - (WIN * W + W / 2) + W * 3}px,0,0)`;
+  lastWinner = null;
+}
+
+function spin() {
+  if (spinning || !products.length) return;
+  spinning = true;
+  closeSheet(true);
+  $("spin").disabled = true;
+  $("hint").textContent = "";
+  let winner;
+  do { winner = products[rnd(products.length)]; } while (products.length > 1 && winner === lastWinner);
+
+  const WIN = buildReel(winner), reel = $("reel"), W = itemW();
+  const start = centerX() - W / 2;
+  reel.style.transition = "none";
+  reel.style.transform = `translate3d(${start}px,0,0)`;
+  void reel.offsetWidth;
+  reel.classList.add("run");
+
+  const dur = REDUCED ? 700 : SPIN_MS;
+  const jitter = (rnd(1000) / 1000 - .5) * W * .5;
+  const end = centerX() - (WIN * W + W / 2) + jitter;
+  reel.style.transition = `transform ${dur}ms cubic-bezier(.12,.72,.1,1)`;
+  reel.style.transform = `translate3d(${end}px,0,0)`;
+
+  let finished = false;
+  const done = () => {
+    if (finished) return; finished = true;
+    reel.removeEventListener("transitionend", onEnd);
+    spinning = false;
+    reel.classList.remove("run");
+    reel.classList.add("done");
+    reel.children[WIN].classList.add("win");
+    lastWinner = winner;
+    $("spin").disabled = false;
+    $("live").textContent = "You won: " + winner.title;
+    if (navigator.vibrate) navigator.vibrate(40);
+    if (!REDUCED) confetti();
+    openSheet(winner);
+  };
+  const onEnd = (e) => { if (e.target === reel && e.propertyName === "transform") done(); };
+  reel.addEventListener("transitionend", onEnd);
+  setTimeout(done, dur + 500);
+}
+
+/* ───────────────────────── result sheet ───────────────────────── */
+function openSheet(p) {
+  const pic = $("rPic"); pic.replaceChildren(); flakeUnder(pic, p, "flake");
+  $("rTitle").textContent = p.title;
+  const go = $("rGo"); go.href = p.url;
+  $("sheet").hidden = false;
+  go.focus({ preventScroll: true });
+
+  const bar = $("rBar"); bar.hidden = false;
+  bar.style.setProperty("--secs", REDIRECT_S + "s");
+  const clone = bar.firstElementChild.cloneNode(); bar.replaceChildren(clone);   // restart the animation
+  $("rCancel").hidden = false;
+  let left = REDIRECT_S;
+  const tick = () => {
+    $("rCd").textContent = `Redirecting to Payhip in ${left} seconds…`;
+    if (left-- <= 0) { cancelRedirect(); location.assign(p.url); return; }
+    redirectTimer = setTimeout(tick, 1000);
+  };
+  cancelRedirect(true); tick();
+}
+function cancelRedirect(keepUi) {
+  clearTimeout(redirectTimer); redirectTimer = null;
+  if (!keepUi) { $("rBar").hidden = true; $("rCd").textContent = ""; $("rCancel").hidden = true; }
+}
+function closeSheet(silent) {
+  cancelRedirect();
+  $("sheet").hidden = true;
+  if (!silent && lastWinner) $("spin").focus({ preventScroll: true });
+}
+$("rCancel").onclick = () => cancelRedirect();
+$("rAgain").onclick = () => { closeSheet(true); spin(); };
+$("sheet").addEventListener("click", (e) => { if (e.target === $("sheet")) closeSheet(); });
+addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("sheet").hidden) closeSheet(); });
+
+/* ───────────────────────── confetti ───────────────────────── */
+function confetti() {
+  const c = $("confetti"), ctx = c.getContext("2d"), dpr = Math.min(devicePixelRatio || 1, 2);
+  c.width = innerWidth * dpr; c.height = innerHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const cols = ["#e9c46a", "#b5243f", "#f7f3e8", "#7fb4cc", "#f3dc9b"];
+  const r = $("viewport").getBoundingClientRect();
+  const ox = innerWidth / 2, oy = r.top + r.height * .45;
+  const ps = Array.from({ length: 150 }, () => {
+    const a = Math.random() * 6.283, v = 3 + Math.random() * 8;
+    return { x: ox, y: oy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 4, w: 5 + Math.random() * 6, h: 3 + Math.random() * 4, rot: Math.random() * 6, vr: (Math.random() - .5) * .4, col: cols[rnd(cols.length)] };
+  });
+  let f = 0;
+  (function tick() {
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    for (const p of ps) {
+      p.vy += .22; p.vx *= .992; p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.globalAlpha = Math.max(0, 1 - f / 120);
+      ctx.fillStyle = p.col; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+    }
+    if (++f < 120) requestAnimationFrame(tick); else ctx.clearRect(0, 0, innerWidth, innerHeight);
+  })();
+}
+
+/* ───────────────────────── gift tags ───────────────────────── */
+function tag(p, isNew) {
+  const a = mk("a", "tag"); a.href = p.url; a.target = "_blank"; a.rel = "noopener";
+  const im = mk("div", "im"); flakeUnder(im, p, "flake");
+  a.append(im, mk("div", "t", p.title));
+  if (isNew) a.appendChild(mk("span", "nw", "New"));
+  return a;
+}
+function renderTags() {
+  const ts = (p) => Date.parse(p.addedAt) || 0;
+  const byNew = [...products].sort((a, b) => ts(b) - ts(a) || a.order - b.order);
+  const cutoff = Date.now() - NEW_DAYS * 864e5;
+  $("newTags").replaceChildren(...byNew.slice(0, 8).map((p) => tag(p, ts(p) > cutoff)));
+  const rest = byNew.slice(8);
+  const btn = $("moreBtn"), all = $("allTags");
+  if (!rest.length) { btn.hidden = true; return; }
+  all.replaceChildren(...rest.map((p) => tag(p, ts(p) > cutoff)));
+  btn.hidden = false;
+  const label = (open) => open ? "Show Less" : `Show All Models (${products.length})`;
+  btn.textContent = label(false);
+  btn.onclick = () => { all.hidden = !all.hidden; btn.textContent = label(!all.hidden); };
+}
+
+/* ───────────────────────── start ───────────────────────── */
+(async function init() {
+  $("countdown").textContent = newYearLine();
+  startSnow();
+  drawCable();
+  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(drawCable, 150); });
+
+  products = await loadProducts();
+  if (!products.length) { $("hint").textContent = "The product list is empty. Try refreshing the page."; return; }
+  placeIdle();
+  renderTags();
+  $("hint").textContent = `There are ${products.length} models in the store. Each click randomly selects one.`;
+  $("spin").disabled = false;
+  $("spin").addEventListener("click", spin);
+})();
+</script>
+</body>
+</html>
